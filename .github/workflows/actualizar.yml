@@ -1,4 +1,3 @@
-
 name: Actualizar
 
 on:
@@ -125,7 +124,7 @@ jobs:
           import re
           from urllib.parse import unquote
 
-          LOCAL_PREFIX = "http://127.0.0.1:6878/ace/getstream?id="
+          ACESTREAM_PREFIX = "acestream://"
 
           FILES = [
               ("IPFS", "lista1.m3u"),
@@ -302,10 +301,10 @@ jobs:
 
                       original_url = entry[stream_index]
 
-                      if not original_url.startswith(LOCAL_PREFIX):
+                      if not original_url.lower().startswith(ACESTREAM_PREFIX):
                           converted += 1
 
-                      entry[stream_index] = LOCAL_PREFIX + ace_id
+                      entry[stream_index] = ACESTREAM_PREFIX + ace_id
 
                   # Normalizar grupo antes de guardar.
                   entry = normalize_group(entry)
@@ -420,11 +419,11 @@ jobs:
 
           python3 - <<'PY'
           filename = "pitina.m3u"
-          prefix = "http://127.0.0.1:6878/ace/getstream?id="
+          prefix = "acestream://"
 
           errors = []
           links = 0
-          local_links = 0
+          ace_links = 0
 
           with open(filename, encoding="utf-8-sig") as f:
               for number, line in enumerate(f, 1):
@@ -435,19 +434,15 @@ jobs:
 
                   links += 1
 
-                  if line.lower().startswith("acestream://"):
-                      errors.append(
-                          f"Línea {number}: queda acestream://"
-                      )
-                  elif line.startswith(prefix):
-                      local_links += 1
+                  if line.lower().startswith(prefix):
+                      ace_links += 1
                   else:
                       errors.append(
                           f"Línea {number}: enlace no normalizado: {line}"
                       )
 
           print(f"Enlaces totales: {links}")
-          print(f"Enlaces locales: {local_links}")
+          print(f"Enlaces acestream://: {ace_links}")
 
           if errors:
               print("")
@@ -460,7 +455,7 @@ jobs:
                   f"ERROR: Se han encontrado {len(errors)} enlaces incorrectos."
               )
 
-          print("Todos los enlaces tienen el formato local correcto.")
+          print("Todos los enlaces tienen el formato acestream:// correcto.")
           PY
 
           echo "================================"
